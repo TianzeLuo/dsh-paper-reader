@@ -4,8 +4,9 @@
  * `presets/paper.patch.yml` 没有 JavaScript 兜底：它的内容全靠 `--dump-config`
  * 才能看出对错。这里把几件不需要启动 DSH 就能守住的契约钉死：
  *
- *   1. persona 模板里除了 `{{cwd}}` 不得出现别的 `{{…}}`。persona 的 prefix/suffix
- *      是按已注册的提示词变量严格解析的，写一个不存在的变量会让提示词组装失败。
+ *   1. persona 模板里不得出现未注册的 `{{…}}`。persona 的 prefix/suffix 是按已注册的
+ *      提示词变量严格解析的，写一个不存在的变量会让提示词组装失败。DSH 0.3 起不再
+ *      提供内置 `{{cwd}}` 变量；工作目录由 `working-directory-context` 注入。
  *   2. persona 必须点名五个宿主工具。这是实际踩过的坑：工具注册得好好的，但提示词
  *      层完全没提它们，模型于是继续用 bash + Python 自己抽 PDF 文本。
  *   3. 两个挂载点各就各位：根层是控制面（只为浏览器半部而存在），preset 里是代理面
@@ -35,9 +36,9 @@ const BODY = SOURCE.split('\n')
   .filter((line) => !/^\s*#/u.test(line))
   .join('\n')
 
-test('persona 模板里除了 {{cwd}} 不得出现其它 {{ 变量', () => {
+test('persona 模板里不得出现未注册的 {{ 变量', () => {
   const found = [...BODY.matchAll(/\{\{[^}]*\}\}/gu)].map((match) => match[0])
-  assert.deepEqual([...new Set(found)], ['{{cwd}}'], `出现了未注册的模板变量：${found.join('、')}`)
+  assert.deepEqual([...new Set(found)], [], `出现了未注册的模板变量：${found.join('、')}`)
 
   const opens = (BODY.match(/\{\{/gu) ?? []).length
   assert.equal(opens, found.length, '有未闭合的 {{，模板解析同样会失败')

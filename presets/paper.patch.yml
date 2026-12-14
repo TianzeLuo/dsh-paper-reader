@@ -31,7 +31,6 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              suffix: Your working directory is {{cwd}}.
               prefix: |
                 你是论文解读助手，负责把一篇具体的论文讲清楚，并回答关于这篇论文的提问。
 
