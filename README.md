@@ -22,7 +22,7 @@ dsh plugin --profile web add github:TianzeLuo/dsh-paper-reader
 | 项 | 值 |
 | --- | --- |
 | DSH | `>=0.2.2-rc.3`（只写下界） |
-| 验证于 | 0.3.0-rc.2（2026-12-14，133 项离线测试通过）；0.2.2-rc.3 此前验证 |
+| 验证于 | 0.4.0-rc.1（2026-12-28，135 项离线测试通过，隔离 profile 预设加载与模式列表通过）；0.3.0-rc.2 此前验证 |
 | Node | `>=22.5` |
 | 平台 | Windows / WSL2 |
 

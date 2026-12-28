@@ -102,3 +102,26 @@ test('package.json 声明了浏览器半部', () => {
   assert.equal(MANIFEST.dsh.client.platform, 'web')
   assert.ok(MANIFEST.files.includes('levels'), 'levels/ 会被技能正文装配读盘，必须随包发布')
 })
+
+test('preset 不挂 DSH 0.4 已移除的 workflow/ralph 条目，并行分工走 subagent', () => {
+  assert.ok(!BODY.includes('@deepseek-ai/dsh-workflow-ptc'))
+  assert.ok(!BODY.includes('@deepseek-ai/dsh-tool-workflow'))
+  assert.ok(!BODY.includes('@deepseek-ai/dsh-tool-ralph'))
+  assert.ok(!BODY.includes('workflowEngine'))
+  assert.ok(BODY.includes('@deepseek-ai/dsh-tool-subagent'))
+})
+
+test('技能与档位正文不再要求模型调用已移除的 workflow 工具', () => {
+  const files = [
+    '../skills/paper-qa/SKILL.md',
+    '../skills/paper-report/SKILL.md',
+    '../levels/brief.md',
+    '../levels/standard.md',
+    '../levels/deep.md',
+    '../levels/verify.md',
+  ]
+  for (const file of files) {
+    const text = readFileSync(new URL(file, import.meta.url), 'utf8')
+    assert.ok(!text.includes('`workflow`'), `${file} 仍在要求调用 workflow 工具`)
+  }
+})

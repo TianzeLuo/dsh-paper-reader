@@ -40,21 +40,12 @@ whenToUse: 用户针对某篇已经给出的论文提问时使用，例如「这
    - `paper_search` 给的两段拼起来仍然断章；
    - 用户明确要求逐节讲。
    读的时候只读相关的那一两页，`pages` 给出精确页码。
-3. **问题跨多节、或一次问了几个不相关的问题时，并行定位**：起一个 `workflow`，让每个子智能体只负责一条线索，各自用 `paper_search` 定位并回「结论 + 锚点 + 原文片段」，你再合成。子智能体看不到本会话，prompt 里必须带 `docId` 和它要查的那件事。
+3. **问题跨多节、或一次问了几个不相关的问题时，并行定位**：并行发起多个 `subagent` 调用，让每个子智能体只负责一条线索，各自用 `paper_search` 定位并回「结论 + 锚点 + 原文片段」，你再合成。子智能体看不到本会话，每个 prompt 里必须带 `docId` 和它要查的那件事，例如：
 
-   ```js
-   // workflow 的 meta 用 { name: 'paper-locate', description: '并行定位多个线索' }
-   const questions = args.questions   // ['训练用了多少算力', '消融里哪一项最关键', ...]
-   const found = await pipeline(questions, (question) =>
-     agent(
-       `在论文（docId=${args.docId}）里定位这个问题：${question}\n` +
-       `只用 paper_search（默认 window 档）找依据；确实断章再 paper_read 精确到页。\n` +
-       `回三件东西：直接回答、支撑它的原文片段、锚点（[p.N §X.Y] 或 [p.N Fig.M]）。\n` +
-       `找不到就明确写「论文未涉及」，不要用常识补。`,
-       { label: question.slice(0, 30), phase: 'locate' },
-     ))
-   return { found: found.filter(Boolean) }
-   ```
+   在论文（docId=…）里定位这个问题：…
+   只用 paper_search（默认 window 档）找依据；确实断章再 paper_read 精确到页。
+   回三件东西：直接回答、支撑它的原文片段、锚点（[p.N §X.Y] 或 [p.N Fig.M]）。
+   找不到就明确写「论文未涉及」，不要用常识补。
 
    注意：并行只用来**定位**。合成答案、判断四层归属、和用户对话都由你来做——那正是需要全局视角的部分。
 
